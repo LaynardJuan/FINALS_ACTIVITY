@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual environment
+.venv/
+venv/
+
+# Django local data
+/db.sqlite3
+media/
+
+# Local environment
+.env
+.env.*
+
+# IDE and OS
+.vscode/
+.idea/
+Thumbs.db

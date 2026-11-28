@@ -1,0 +1,178 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ profile.full_name }} | Profile</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'profile_app/css/profile.css' %}?v=1.0.0">
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <a class="brand" href="#" aria-label="Facebook home"><span>f</span></a>
+            <label class="search"><i class="fa-solid fa-magnifying-glass"></i><input type="search" placeholder="Search Facebook"></label>
+            <nav class="nav-icons" aria-label="Main navigation">
+                <a class="active" href="#"><i class="fa-solid fa-house"></i></a>
+                <a href="#"><i class="fa-solid fa-users"></i></a>
+                <a href="#"><i class="fa-solid fa-store"></i></a>
+                <a href="#"><i class="fa-solid fa-gamepad"></i></a>
+            </nav>
+            <div class="account-actions">
+                <button title="Menu"><i class="fa-solid fa-bars"></i></button>
+                <button title="Messenger"><i class="fa-brands fa-facebook-messenger"></i></button>
+                <button title="Notifications"><i class="fa-solid fa-bell"></i></button>
+                <div class="mini-avatar">{% if profile.profile_picture %}<img src="{{ profile.profile_picture.url }}" alt="">{% else %}AM{% endif %}</div>
+            </div>
+        </div>
+    </header>
+
+    {% if messages %}
+    <div class="toast-wrap">
+        {% for message in messages %}<div class="toast"><i class="fa-solid fa-circle-check"></i>{{ message }}</div>{% endfor %}
+    </div>
+    {% endif %}
+
+    <main>
+        <section class="profile-header">
+            <div class="cover"{% if profile.cover_photo %} style="background-image: linear-gradient(rgba(0,0,0,.05), rgba(0,0,0,.12)), url('{{ profile.cover_photo.url }}'); background-size: cover; background-position: center;"{% endif %}><button type="button" class="cover-edit" id="openEditProfile"><i class="fa-solid fa-camera"></i> Edit cover photo</button></div>
+            <div class="profile-info">
+                <div class="profile-picture-wrap">
+                    <div class="profile-picture" id="profilePicture">
+                        {% if profile.profile_picture %}
+                            <img src="{{ profile.profile_picture.url }}" alt="{{ profile.full_name }}">
+                        {% else %}
+                            <span class="avatar-initials">AM</span>
+                        {% endif %}
+                    </div>
+                    <button class="camera-button" id="openUpload" title="Change profile picture" aria-label="Change profile picture"><i class="fa-solid fa-camera"></i></button>
+                </div>
+                <div class="name-block">
+                    <h1>{{ profile.full_name }}</h1>
+                    <p class="friends">1.2K friends</p>
+                    <div class="friend-stack" aria-label="Friends">
+                        <span class="friend f1">JL</span><span class="friend f2">MK</span><span class="friend f3">SR</span>
+                    </div>
+                </div>
+                <div class="profile-actions">
+                    <button class="story-btn"><i class="fa-solid fa-plus"></i> Add to story</button>
+                    <button type="button" class="edit-btn" id="openEditProfileButton"><i class="fa-solid fa-pencil"></i> Edit profile</button>
+                </div>
+            </div>
+
+            <nav class="profile-tabs">
+                <a class="active" href="#">Posts</a><a href="#">About</a><a href="#">Friends <span>1.2K</span></a><a href="#">Photos</a><a href="#">Videos</a><a href="#">Reels</a>
+                <button><i class="fa-solid fa-ellipsis"></i></button>
+            </nav>
+        </section>
+
+        <section class="content-grid">
+            <aside class="left-column">
+                <article class="card intro-card">
+                    <h2>Intro</h2>
+                    <p class="bio">{{ profile.bio }}</p>
+                    <ul class="details">
+                        <li><i class="fa-solid fa-house-chimney"></i><span>Lives in <strong>{{ profile.location }}</strong></span></li>
+                        <li><i class="fa-solid fa-location-dot"></i><span>From <strong>Los Angeles, California</strong></span></li>
+                        <li><i class="fa-solid fa-clock"></i><span>Joined <strong>June 2018</strong></span></li>
+                        <li><i class="fa-solid fa-rss"></i><span>Followed by <strong>860 people</strong></span></li>
+                    </ul>
+                    <button class="full-btn">Edit details</button>
+                    <button class="full-btn">Add hobbies</button>
+                    <button class="full-btn">Edit featured</button>
+                </article>
+
+                <article class="card photos-card">
+                    <div class="card-heading"><h2>Photos</h2><a href="#">View all photos</a></div>
+                    <div class="photo-grid">
+                        <div class="photo p1"></div><div class="photo p2"></div><div class="photo p3"></div>
+                        <div class="photo p4"></div><div class="photo p5"></div><div class="photo p6"></div>
+                        <div class="photo p7"></div><div class="photo p8"></div><div class="photo p9"></div>
+                    </div>
+                </article>
+
+                <article class="card friends-card">
+                    <div class="card-heading"><h2>Friends</h2><a href="#">View all friends</a></div>
+                    <p>1,254 friends</p>
+                </article>
+            </aside>
+
+            <section class="feed-column">
+                <article class="card composer">
+                    <div class="composer-top"><div class="composer-avatar mini-avatar">{% if profile.profile_picture %}<img src="{{ profile.profile_picture.url }}" alt="">{% else %}AM{% endif %}</div><button type="button" id="openPostModal">What's on your mind, {{ profile.full_name|truncatewords:1 }}?</button></div>
+                    <div class="composer-actions"><button type="button"><i class="fa-solid fa-video live"></i> Live video</button><button type="button"><i class="fa-solid fa-images photo"></i> Photo/video</button><button type="button"><i class="fa-solid fa-camera reel"></i> Reel</button></div>
+                </article>
+
+                {% for post in posts %}
+                <article class="card post">
+                    <div class="post-header">
+                        <div class="post-avatar">{% if profile.profile_picture %}<img src="{{ profile.profile_picture.url }}" alt="">{% else %}AM{% endif %}</div>
+                        <div><strong>{{ profile.full_name }}</strong><div class="post-meta">{{ post.created_at|timesince }} ago · <i class="fa-solid fa-earth-americas"></i></div></div>
+                        <form method="post" action="{% url 'delete_post' post.id %}" class="delete-post-form" onsubmit="return confirm('Remove this post?');">
+                            {% csrf_token %}
+                            <button type="submit" class="post-menu" title="Remove post" aria-label="Remove post"><i class="fa-solid fa-ellipsis"></i></button>
+                        </form>
+                    </div>
+                    <p class="post-copy">{{ post.content|linebreaksbr }}</p>
+                    <div class="reaction-row"><span class="reaction-icons">👍</span><span>0</span><span class="comments-count">0 comments · 0 shares</span></div>
+                    <div class="post-actions"><button type="button"><i class="fa-regular fa-thumbs-up"></i> Like</button><button type="button"><i class="fa-regular fa-comment"></i> Comment</button><button type="button"><i class="fa-solid fa-share"></i> Share</button></div>
+                </article>
+                {% endfor %}
+            </section>
+        </section>
+    </main>
+
+    <div class="modal post-modal" id="postModal" aria-hidden="true">
+        <div class="modal-backdrop" data-close-post></div>
+        <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="postModalTitle">
+            <div class="modal-header"><h2 id="postModalTitle">Create post</h2><button type="button" id="closePostModal" aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div>
+            <form method="post" class="post-form">
+                {% csrf_token %}
+                <div class="post-author"><div class="post-avatar">{% if profile.profile_picture %}<img src="{{ profile.profile_picture.url }}" alt="">{% else %}AM{% endif %}</div><div><strong>{{ profile.full_name }}</strong><span><i class="fa-solid fa-earth-americas"></i> Public</span></div></div>
+                <textarea name="post_content" id="postContent" maxlength="1000" placeholder="What's on your mind, {{ profile.full_name }}?" required></textarea>
+                <div class="post-options"><span>Add to your post</span><div><button type="button"><i class="fa-solid fa-images photo"></i></button><button type="button"><i class="fa-solid fa-user-tag"></i></button><button type="button"><i class="fa-solid fa-face-smile"></i></button><button type="button"><i class="fa-solid fa-location-dot"></i></button></div></div>
+                <button type="submit" class="publish-btn" id="publishButton" disabled>Post</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal" id="uploadModal" aria-hidden="true">
+        <div class="modal-backdrop" data-close></div>
+        <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+            <div class="modal-header"><h2 id="modalTitle">Update profile picture</h2><button id="closeModal" aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div>
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <label class="upload-area" id="uploadArea">
+                    <input type="file" name="profile_picture" accept="image/*" id="imageInput" required>
+                    <div class="preview" id="preview"><i class="fa-solid fa-cloud-arrow-up"></i><strong>Choose a photo</strong><span>PNG or JPG</span></div>
+                </label>
+                <div class="modal-actions"><button type="button" class="cancel-btn" data-close>Cancel</button><button type="submit" class="save-btn" id="saveButton" disabled>Save</button></div>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal" id="editProfileModal" aria-hidden="true">
+        <div class="modal-backdrop" data-close-edit></div>
+        <div class="modal-card edit-profile-modal" role="dialog" aria-modal="true" aria-labelledby="editProfileTitle">
+            <div class="modal-header"><h2 id="editProfileTitle">Edit profile</h2><button type="button" id="closeEditProfile" aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div>
+            <form method="post" enctype="multipart/form-data" class="edit-profile-form">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="edit_profile">
+                <label>Full name<input type="text" name="full_name" value="{{ profile.full_name }}" maxlength="100" required></label>
+                <label>Username<input type="text" name="username" value="{{ profile.username }}" maxlength="50" required></label>
+                <label>Bio<textarea name="bio" maxlength="160">{{ profile.bio }}</textarea></label>
+                <label>Location<input type="text" name="location" value="{{ profile.location }}" maxlength="100"></label>
+                <label class="cover-upload"><span>Cover photo</span><input type="file" name="cover_photo" accept="image/*" id="coverPhotoInput"><span class="cover-upload-button"><i class="fa-solid fa-camera"></i> Choose cover photo</span></label>
+                <div class="cover-preview" id="coverPreview">{% if profile.cover_photo %}<img src="{{ profile.cover_photo.url }}" alt="Current cover">{% else %}<span>No cover photo selected</span>{% endif %}</div>
+                <div class="modal-actions"><button type="button" class="cancel-btn" data-close-edit>Cancel</button><button type="submit" class="save-btn">Save changes</button></div>
+            </form>
+        </div>
+    </div>
+
+    <script src="{% static 'profile_app/js/profile.js' %}"></script>
+</body>
+</html>
